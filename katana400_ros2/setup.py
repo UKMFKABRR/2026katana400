@@ -28,6 +28,8 @@ setup(
             'ik_move = katana400_ros2.ik_move:main',
             'ik_demo = katana400_ros2.ik_demo:main',
             'fk_monitor = katana400_ros2.fk_monitor:main',
+            'katana_gui = katana400_ros2.katana_gui:main',
+            'network_setup = katana400_ros2.network_setup:main',
         ],
     },
 )

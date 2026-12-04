@@ -1,0 +1,226 @@
+<?xml version="1.0"?>
+<!--
+  Katana 400 (6M90A, angle gripper) for ROS 2 Jazzy + Gazebo Harmonic (gz_ros2_control).
+  Simple shapes only. Kinematic dimensions from the Katana kinematics library KNI 4.3.0
+  (Link_length_90A_G = 0.19, 0.139, 0.1473, 0.1505 m) and katana_description (base height 0.2015 m).
+  Joint limits from katana_description; joint 4 limits are expressed in this file's sign convention
+  (all three lift joints turn about -y, so a positive angle lifts the arm).
+  Effort limits are raised for simulation; masses are approximate.
+  Zero pose: arm stretched horizontally along +x, angle gripper pointing straight down.
+-->
+<robot name="katana400" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <material name="grey"><color rgba="0.75 0.75 0.78 1"/></material>
+  <material name="dark"><color rgba="0.25 0.25 0.3 1"/></material>
+  <material name="orange"><color rgba="0.95 0.55 0.1 1"/></material>
+
+  <link name="world"/>
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/>
+    <child link="katana_base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="katana_base_link">
+    <visual>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.07" length="0.1"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.07" length="0.1"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <mass value="1.4"/>
+      <inertia ixx="0.00288167" ixy="0" ixz="0" iyy="0.00288167" iyz="0" izz="0.00343"/>
+    </inertial>
+  </link>
+
+  <joint name="katana_motor1_pan_joint" type="revolute">
+    <parent link="katana_base_link"/>
+    <child link="katana_motor1_pan_link"/>
+    <origin xyz="0 0 0.1" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.025528" upper="2.891097" effort="50.0" velocity="2.208932"/>
+    <dynamics damping="0.5" friction="0.0"/>
+  </joint>
+
+  <link name="katana_motor1_pan_link">
+    <visual>
+      <origin xyz="0 0 0.05075" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.1015"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.05075" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.1015"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.05075" rpy="0 0 0"/>
+      <mass value="0.75"/>
+      <inertia ixx="0.00102358" ixy="0" ixz="0" iyy="0.00102358" iyz="0" izz="0.000759375"/>
+    </inertial>
+  </link>
+
+  <joint name="katana_motor2_lift_joint" type="revolute">
+    <parent link="katana_motor1_pan_link"/>
+    <child link="katana_motor2_lift_link"/>
+    <origin xyz="0 0 0.1015" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.135228" upper="2.168572" effort="50.0" velocity="1.190799"/>
+    <dynamics damping="0.5" friction="0.0"/>
+  </joint>
+
+  <link name="katana_motor2_lift_link">
+    <visual>
+      <origin xyz="0.095 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.19 0.05 0.05"/></geometry>
+      <material name="orange"/>
+    </visual>
+    <collision>
+      <origin xyz="0.095 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.19 0.05 0.05"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.095 0 0" rpy="0 0 0"/>
+      <mass value="0.8"/>
+      <inertia ixx="0.000333333" ixy="0" ixz="0" iyy="0.00257333" iyz="0" izz="0.00257333"/>
+    </inertial>
+  </link>
+
+  <joint name="katana_motor3_lift_joint" type="revolute">
+    <parent link="katana_motor2_lift_link"/>
+    <child link="katana_motor3_lift_link"/>
+    <origin xyz="0.19 0 0" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-2.221804" upper="2.054223" effort="50.0" velocity="1.190799"/>
+    <dynamics damping="0.5" friction="0.0"/>
+  </joint>
+
+  <link name="katana_motor3_lift_link">
+    <visual>
+      <origin xyz="0.0695 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.139 0.045 0.045"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0695 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.139 0.045 0.045"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0695 0 0" rpy="0 0 0"/>
+      <mass value="0.79"/>
+      <inertia ixx="0.000266625" ixy="0" ixz="0" iyy="0.00140528" iyz="0" izz="0.00140528"/>
+    </inertial>
+  </link>
+
+  <joint name="katana_motor4_lift_joint" type="revolute">
+    <parent link="katana_motor3_lift_link"/>
+    <child link="katana_motor4_lift_link"/>
+    <origin xyz="0.139 0 0" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-1.876133" upper="2.033309" effort="50.0" velocity="2.208932"/>
+    <dynamics damping="0.5" friction="0.0"/>
+  </joint>
+
+  <link name="katana_motor4_lift_link">
+    <visual>
+      <origin xyz="0.07365 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.1473 0.04 0.04"/></geometry>
+      <material name="orange"/>
+    </visual>
+    <collision>
+      <origin xyz="0.07365 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.1473 0.04 0.04"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.07365 0 0" rpy="0 0 0"/>
+      <mass value="0.69"/>
+      <inertia ixx="0.000184" ixy="0" ixz="0" iyy="0.00133959" iyz="0" izz="0.00133959"/>
+    </inertial>
+  </link>
+
+  <joint name="katana_motor5_wrist_roll_joint" type="revolute">
+    <parent link="katana_motor4_lift_link"/>
+    <child link="katana_motor5_wrist_roll_link"/>
+    <origin xyz="0.1473 0 0" rpy="0 0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-2.99324" upper="2.870985" effort="50.0" velocity="2.208932"/>
+    <dynamics damping="0.5" friction="0.0"/>
+  </joint>
+
+  <link name="katana_motor5_wrist_roll_link">
+    <visual>
+      <origin xyz="0 0 -0.07525" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.06 0.1505"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.07525" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.06 0.1505"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 -0.07525" rpy="0 0 0"/>
+      <mass value="0.31"/>
+      <inertia ixx="0.000678131" ixy="0" ixz="0" iyy="0.000608381" iyz="0" izz="0.00011625"/>
+    </inertial>
+  </link>
+
+  <!-- Tool point (TCP): tip of the angle gripper. Its z axis is the approach direction. -->
+  <joint name="katana_gripper_tool_frame_joint" type="fixed">
+    <parent link="katana_motor5_wrist_roll_link"/>
+    <child link="katana_gripper_tool_frame"/>
+    <origin xyz="0 0 -0.1505" rpy="3.141592653589793 0 0"/>
+  </joint>
+  <link name="katana_gripper_tool_frame"/>
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="katana_motor1_pan_joint">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="katana_motor2_lift_joint">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="katana_motor3_lift_joint">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="katana_motor4_lift_joint">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="katana_motor5_wrist_roll_joint">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find katana400_ros2)/config/katana400_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>

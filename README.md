@@ -1,0 +1,120 @@
+# Katana 400 in Gazebo with ROS 2: inverse kinematics (KKMM4833)
+
+ROS 2 **Jazzy** + **Gazebo Harmonic** package for the Neuronics Katana 400 (6M90A, angle gripper) arm,
+written for the KKMM4833 Manufacturing Automation lecture on inverse kinematics (Topic 9).
+It follows the earlier ROS 1 package [katana400](https://github.com/UKMFKABRR/katana400) (same robot, same
+joint names) but runs in simulation and adds a closed-form inverse kinematics (IK) solver that students
+can check by hand.
+
+| What | Where |
+|---|---|
+| Kinematics (FK + closed-form IK, pure Python) | `katana400_ros2/katana400_ros2/kinematics.py` |
+| Move the tool to (x, y, z) | `ros2 run katana400_ros2 ik_move` |
+| Visit the lecture's example points | `ros2 run katana400_ros2 ik_demo` |
+| Print joint angles and the FK tool position | `ros2 run katana400_ros2 fk_monitor` |
+| Robot model (simple shapes, ros2_control) | `katana400_ros2/urdf/katana400.urdf.xacro` |
+| Controllers | `katana400_ros2/config/katana400_controllers.yaml` |
+| Gazebo launch | `katana400_ros2/launch/katana400_gazebo.launch.py` |
+
+## 1. Install (Ubuntu 24.04 with ROS 2 Jazzy already installed)
+
+```bash
+sudo apt update
+sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-controllers \
+                 ros-jazzy-xacro ros-jazzy-robot-state-publisher python3-colcon-common-extensions
+```
+
+`ros-jazzy-ros-gz` installs Gazebo Harmonic, the Gazebo version paired with Jazzy.
+
+## 2. Build
+
+```bash
+mkdir -p ~/katana_ws/src
+cd ~/katana_ws/src
+git clone https://github.com/UKMFKABRR/2026katana400.git
+cd ~/katana_ws
+source /opt/ros/jazzy/setup.bash
+colcon build
+source install/setup.bash
+```
+
+## 3. Run
+
+Terminal 1: Gazebo, the robot and its controllers
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/katana_ws/install/setup.bash
+ros2 launch katana400_ros2 katana400_gazebo.launch.py
+```
+
+No graphics card or remote machine? Run the simulation without the Gazebo window:
+
+```bash
+ros2 launch katana400_ros2 katana400_gazebo.launch.py gz_args:="-s -r -v 1 empty.sdf"
+```
+
+Terminal 2 (and every new terminal): source both setup files first
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/katana_ws/install/setup.bash
+
+ros2 run katana400_ros2 fk_monitor                     # leave running: prints joints and tool position
+
+ros2 run katana400_ros2 ik_move --ros-args -p x:=300.0 -p y:=200.0 -p z:=50.0
+ros2 run katana400_ros2 ik_move --ros-args -p x:=250.0 -p y:=250.0 -p z:=60.0 -p elbow:=up
+ros2 run katana400_ros2 ik_demo                        # the lecture's points, then home
+
+ros2 run tf2_ros tf2_echo world katana_gripper_tool_frame   # tool pose from TF (metres)
+```
+
+`ik_move` parameters: `x`, `y`, `z` in **mm** (world frame, z from the table), `pitch` in degrees
+(gripper direction, default `-90` = straight down), `elbow` = `auto` | `up` | `down`, `duration` in s.
+It prints every IK solution, whether it is inside the joint limits and its FK check, then sends the chosen
+one to `/arm_controller/joint_trajectory`.
+
+## 4. Test the kinematics
+
+```bash
+cd ~/katana_ws
+colcon test --packages-select katana400_ros2
+colcon test-result --verbose
+```
+
+The tests check that (a) IK followed by FK returns the target, (b) the FK equals the Katana manufacturer's
+forward kinematics (KNI 4.3.0, `Kinematics6M90G::directKinematics`) for 5000 random poses, (c) the URDF joint
+chain gives the same tool position as `kinematics.py`, and (d) the lecture's worked example is reproduced.
+
+## Kinematic model
+
+Dimensions from the Katana kinematics library KNI 4.3.0 (`Link_length_90A_G`) and katana_description:
+
+| Symbol | Value | Meaning |
+|---|---|---|
+| D1 | 201.5 mm | table to shoulder (joint 2) axis |
+| L2 | 190.0 mm | upper arm, joint 2 to joint 3 |
+| L3 | 139.0 mm | forearm, joint 3 to joint 4 |
+| L4 | 147.3 mm | joint 4 to wrist-roll centre, along the arm |
+| L5 | 150.5 mm | angle gripper, wrist-roll centre to tool point, perpendicular to L4 |
+
+Joint angles (degrees): θ1 base pan; θ2 upper-arm elevation above horizontal; θ3 elbow and θ4 wrist pitch,
+each relative to the previous link, positive = up; θ5 wrist roll (θ5 = 0: gripper in the arm plane, pointing
+90° clockwise from link 4). Zero pose: arm stretched horizontally along +x, gripper pointing down.
+Joint 4 turns the same way as joints 2 and 3 in this package, so its sign is opposite to the ROS 1
+katana_description.
+
+IK (θ5 = 0), as taught in the lecture:
+
+1. θ1 = atan2(y, x), r = √(x² + y²), h = z − D1
+2. ψ = pitch + 90° (pitch of link 4). Step back to joint 4:
+   r_w = r − L5 cos(pitch) − L4 cos ψ,  h_w = h − L5 sin(pitch) − L4 sin ψ
+3. Two-link IK with L2, L3: cos θ3 = (r_w² + h_w² − L2² − L3²) / (2 L2 L3), θ3 = atan2(±√(1 − cos²θ3), cos θ3),
+   θ2 = atan2(h_w, r_w) − atan2(L3 sin θ3, L2 + L3 cos θ3)
+4. θ4 = ψ − θ2 − θ3
+
+The solver also returns the two "reach-over" solutions (θ1 + 180°); `auto` picks the first solution inside
+the joint limits in the order front elbow-up, front elbow-down, reach-over elbow-up, reach-over elbow-down.
+
+Notes: the model uses simple shapes, not the Katana meshes; masses are approximate and the effort limits are
+raised so the simulated arm can hold itself. The gripper fingers are not modelled.

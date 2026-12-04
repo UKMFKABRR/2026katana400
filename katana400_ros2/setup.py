@@ -14,13 +14,14 @@ setup(
         ('share/' + package_name + '/launch', glob('launch/*.launch.py')),
         ('share/' + package_name + '/urdf', glob('urdf/*.xacro')),
         ('share/' + package_name + '/config', glob('config/*.yaml')),
+        ('share/' + package_name + '/meshes/katana', glob('meshes/katana/*')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='rizauddinramli',
     maintainer_email='rizauddinramli@todo.todo',
-    description='Katana 400 for ROS 2 Jazzy + Gazebo Harmonic with closed-form inverse kinematics',
-    license='BSD-3-Clause',
+    description='Katana 400 for ROS 2 (Humble/Jazzy) + Gazebo with closed-form inverse kinematics',
+    license='BSD-3-Clause AND GPL',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [

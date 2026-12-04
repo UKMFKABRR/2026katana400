@@ -89,3 +89,13 @@ def test_joint_names_and_limits():
     text = open(CONTROLLERS).read()
     for n in kin.JOINT_NAMES:
         assert f'- {n}' in text
+
+
+def test_mesh_files_exist():
+    root, _ = load_chain()
+    meshes = [m.get('filename') for m in root.iter('mesh')]
+    assert meshes
+    prefix = 'file://$(find katana400_ros2)/'
+    for f in meshes:
+        assert f.startswith(prefix)
+        assert os.path.isfile(os.path.join(HERE, '..', f[len(prefix):])), f

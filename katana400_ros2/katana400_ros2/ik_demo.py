@@ -16,7 +16,7 @@ DEMO_POINTS = [
     (250.0, 250.0, 60.0),   # In-class exercise point (lecture)
     (250.0, 250.0, 150.0),  # lift
 ]
-HOME = [0.0, 0.0, 0.0, 0.0, 0.0]
+HOME = [0.0, 90.0, -90.0, 0.0, 0.0]  # ready pose the simulation starts in
 
 
 def main(args=None):

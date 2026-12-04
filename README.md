@@ -1,6 +1,6 @@
 # Katana 400 in Gazebo with ROS 2: inverse kinematics (KKMM4833)
 
-ROS 2 **Jazzy** + **Gazebo Harmonic** package for the Neuronics Katana 400 (6M90A, angle gripper) arm,
+ROS 2 **Humble** + **Gazebo Fortress** or ROS 2 **Jazzy** + **Gazebo Harmonic** package for the Neuronics Katana 400 (6M90A, angle gripper) arm,
 written for the KKMM4833 Manufacturing Automation lecture on inverse kinematics (Topic 9).
 It follows the earlier ROS 1 package [katana400](https://github.com/UKMFKABRR/katana400) (same robot, same
 joint names) but runs in simulation and adds a closed-form inverse kinematics (IK) solver that students
@@ -12,7 +12,7 @@ can check by hand.
 | Move the tool to (x, y, z) | `ros2 run katana400_ros2 ik_move` |
 | Visit the lecture's example points | `ros2 run katana400_ros2 ik_demo` |
 | Print joint angles and the FK tool position | `ros2 run katana400_ros2 fk_monitor` |
-| Robot model (simple shapes, ros2_control) | `katana400_ros2/urdf/katana400.urdf.xacro` |
+| Robot model (Katana 6M90A meshes, ros2_control) | `katana400_ros2/urdf/katana400.urdf.xacro` |
 | Controllers | `katana400_ros2/config/katana400_controllers.yaml` |
 | Gazebo launch | `katana400_ros2/launch/katana400_gazebo.launch.py` |
 
@@ -25,6 +25,19 @@ sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-contr
 ```
 
 `ros-jazzy-ros-gz` installs Gazebo Harmonic, the Gazebo version paired with Jazzy.
+
+### ROS 2 Humble (Ubuntu 22.04)
+
+Install the Humble versions instead. They install Gazebo Fortress, the Gazebo version paired with Humble:
+
+```bash
+sudo apt update
+sudo apt install ros-humble-ros-gz ros-humble-gz-ros2-control ros-humble-ros2-controllers \
+                 ros-humble-xacro ros-humble-robot-state-publisher python3-colcon-common-extensions
+```
+
+Then use every command below as written, but with `source /opt/ros/humble/setup.bash` in place of
+`source /opt/ros/jazzy/setup.bash`.
 
 ## 2. Build
 
@@ -47,6 +60,9 @@ source /opt/ros/jazzy/setup.bash
 source ~/katana_ws/install/setup.bash
 ros2 launch katana400_ros2 katana400_gazebo.launch.py
 ```
+
+The arm appears in a ready pose: upper arm vertical (θ2 = 90°), forearm and wrist horizontal (θ3 = −90°),
+gripper pointing down, tool at (286.3, 0, 241.0) mm.
 
 No graphics card or remote machine? Run the simulation without the Gazebo window:
 
@@ -116,5 +132,8 @@ IK (θ5 = 0), as taught in the lecture:
 The solver also returns the two "reach-over" solutions (θ1 + 180°); `auto` picks the first solution inside
 the joint limits in the order front elbow-up, front elbow-down, reach-over elbow-up, reach-over elbow-down.
 
-Notes: the model uses simple shapes, not the Katana meshes; masses are approximate and the effort limits are
-raised so the simulated arm can hold itself. The gripper fingers are not modelled.
+Notes: the visual and collision meshes and the inertial values are those of the Katana 6M90A in
+`katana_description` ([uos/katana_driver](https://github.com/uos/katana_driver), GPL, see
+`katana400_ros2/meshes/katana/README.md`). The joint frames follow `katana_description` with this package's sign
+conventions (θ1–θ3 = j1–j3, θ4 = −j4, θ5 = j5 − 180°). The effort limits are raised so the simulated arm can
+hold itself. The gripper fingers are shown at a fixed opening and are not actuated.

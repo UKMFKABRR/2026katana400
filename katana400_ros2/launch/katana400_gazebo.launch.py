@@ -1,4 +1,4 @@
-"""Start Gazebo (Harmonic), spawn the Katana 400 and its ros2_control controllers.
+"""Start Gazebo (Fortress on Humble, Harmonic on Jazzy), spawn the Katana 400 and its ros2_control controllers.
 
     ros2 launch katana400_ros2 katana400_gazebo.launch.py
     ros2 launch katana400_ros2 katana400_gazebo.launch.py gz_args:="-s -r -v 1 empty.sdf"   # no GUI

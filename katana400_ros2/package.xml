@@ -3,9 +3,10 @@
 <package format="3">
   <name>katana400_ros2</name>
   <version>0.1.0</version>
-  <description>Katana 400 (6M90A) arm for ROS 2 Jazzy and Gazebo Harmonic, with closed-form inverse kinematics (KKMM4833).</description>
+  <description>Katana 400 (6M90A) arm for ROS 2 (Humble + Gazebo Fortress, or Jazzy + Gazebo Harmonic), with closed-form inverse kinematics (KKMM4833).</description>
   <maintainer email="rizauddinramli@todo.todo">rizauddinramli</maintainer>
   <license>BSD-3-Clause</license>
+  <license file="meshes/katana/README.md">GPL</license>
 
   <exec_depend>rclpy</exec_depend>
   <exec_depend>builtin_interfaces</exec_depend>
